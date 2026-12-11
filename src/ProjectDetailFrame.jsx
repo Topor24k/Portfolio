@@ -1,5 +1,6 @@
 import React, { useEffect, useCallback, useState, useMemo, useRef } from 'react';
 import LazyImage from './LazyImage';
+import ProjectVideo from './ProjectVideo';
 import './project-detail-frame.css';
 
 function ProjectTeam({ project }) {
@@ -180,6 +181,11 @@ export default function ProjectDetailFrame({ project, onBack, onNavigate }) {
 
       {/* Main Title */}
       <h1 className="project-title">{project.name}</h1>
+
+      {/* Project video (only when one is uploaded), between the title and the overview */}
+      {project.video && (
+        <ProjectVideo key={project.video} src={project.video} poster={project.cover} name={project.name} variant="feature" />
+      )}
 
       {/* Dual-column Prose */}
       {project.overview && (

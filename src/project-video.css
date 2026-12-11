@@ -1,0 +1,202 @@
+/* ── Project video (folder cards and the project page) ──────────────── */
+
+.pv {
+  position: relative;
+  background: #000;
+}
+
+/* The whole video is always shown, never cropped or zoomed: a video of another shape gets black bars. */
+.pv-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
+}
+
+.pv-controls {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity .3s ease;
+}
+
+.pv-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 8px;
+  background: rgba(5, 5, 5, .72);
+  color: #f7f3ec;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: transform .15s ease, background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.pv-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pv-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(5, 5, 5, .9);
+}
+
+.pv-btn.is-on {
+  border-color: #f04b42;
+  color: #f04b42;
+}
+
+.pv-btn:focus-visible,
+.pv-seek:focus-visible {
+  outline: 2px solid #f04b42;
+  outline-offset: 3px;
+}
+
+/* Card: two buttons in the bottom-right corner of the cover. */
+.pv--card .pv-controls {
+  right: 12px;
+  bottom: 12px;
+}
+
+/* Project page: a large player between the title and the overview, styled like the gallery slides. */
+.pv--feature {
+  width: 100%;
+  /* Sized so the whole player, controls included, fits on screen under the title when the page opens,
+     clear of the music buttons fixed to the bottom corner. */
+  max-width: max(18rem, calc((100svh - 320px) * 16 / 9));
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+}
+
+.pv--feature .pv-controls {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  gap: 12px;
+  padding: 28px 16px 14px;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .72));
+}
+
+/* While it plays, the controls step aside so nothing covers the video; hovering or focusing brings them back. */
+@media (hover: hover) {
+  .pv--feature.is-playing:not(:hover):not(:focus-within) .pv-controls {
+    opacity: 0;
+  }
+}
+
+.pv-time {
+  flex: none;
+  min-width: 4ch;
+  color: #f7f3ec;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
+
+.pv-seek {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pv-seek::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #f04b42 var(--pv-progress, 0%), rgba(247, 243, 236, .3) var(--pv-progress, 0%));
+}
+
+.pv-seek::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: #f04b42;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.pv-seek::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(247, 243, 236, .3);
+}
+
+.pv-seek::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: #f04b42;
+}
+
+.pv-seek::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: #f04b42;
+}
+
+.pv-seek:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+/* Fullscreen keeps the custom controls; the video fills the screen without cropping. */
+.pv--feature:fullscreen {
+  display: flex;
+  align-items: center;
+  max-width: none;
+  border-radius: 0;
+}
+
+.pv--feature:fullscreen .pv-video {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+@media (hover: none) {
+  .pv-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Touch screens can't hover to reveal the controls, so on the project page they sit in a strip under
+     the video instead of on top of it. */
+  .pv--feature .pv-controls {
+    position: static;
+    padding: 10px 12px;
+    background: #0b0b0b;
+  }
+}
+
+@media (max-width: 560px) {
+  .pv--feature {
+    border-radius: 10px;
+  }
+
+  .pv--feature .pv-controls {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  /* Phones keep the elapsed time; the total length makes room for the seek bar. */
+  .pv--feature .pv-time:last-of-type {
+    display: none;
+  }
+}

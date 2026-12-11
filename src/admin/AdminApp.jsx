@@ -4,8 +4,9 @@ import { bundledProjects, projectToRow, refreshProjects, rowToProject } from '..
 import './admin.css'
 
 const OWNER_EMAIL = 'kayeencampana@gmail.com'
-const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 const VIDEO_MIGRATION_HINT = 'Run supabase/migrations/20261211000000_project_card_video.sql once in the Supabase SQL editor, then try again.'
+const VIDEO_SIZE_HINT = 'Your Supabase project caps the size of one file: 50 MB on the Free plan. On the Pro plan you can raise it in '
+  + 'Supabase → Storage → Settings → Upload file size limit. Or upload the video somewhere else and paste its link below.'
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
@@ -24,6 +25,39 @@ async function uploadFile(file, folder) {
   const path = `${folder}/${Date.now().toString(36)}-${base}.${extension}`
   const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(path, file, { contentType: file.type, upsert: false })
   if (error) throw error
+  return supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl
+}
+
+// Videos can be large, so they go up in one request straight to Supabase Storage, which lets the studio
+// show progress. The file is stored byte for byte as chosen: nothing is compressed, resized or trimmed.
+async function uploadVideo(file, folder, onProgress) {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('Your session expired. Sign in again.')
+  const extension = (file.name?.split('.').pop() || file.type.split('/')[1] || 'mp4').toLowerCase()
+  const base = slugify(file.name?.replace(/\.[^.]+$/, '') || 'video') || 'video'
+  const path = `${folder}/${Date.now().toString(36)}-${base}.${extension}`
+  const endpoint = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`
+  await new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('POST', endpoint)
+    request.setRequestHeader('Authorization', `Bearer ${session.access_token}`)
+    request.setRequestHeader('apikey', import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
+    request.setRequestHeader('Content-Type', file.type || 'video/mp4')
+    // Each upload gets a new name, so visitors' browsers may keep it for a year instead of downloading it again.
+    request.setRequestHeader('Cache-Control', 'max-age=31536000')
+    request.setRequestHeader('x-upsert', 'false')
+    request.upload.onprogress = (event) => { if (event.lengthComputable) onProgress(event.loaded / event.total) }
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) return resolve()
+      let message = request.statusText || `HTTP ${request.status}`
+      try { message = JSON.parse(request.responseText).message || message } catch { /* not JSON */ }
+      const error = new Error(message)
+      error.status = request.status
+      reject(error)
+    }
+    request.onerror = () => reject(new Error('The connection dropped during the upload. Check your internet and try again.'))
+    request.send(file)
+  })
   return supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl
 }
 
@@ -54,7 +88,7 @@ function Field({ label, hint, children, wide }) {
   )
 }
 
-function DropZone({ onFiles, multiple, children, busy, kind = 'image' }) {
+function DropZone({ onFiles, multiple, children, busy, progress, kind = 'image' }) {
   const [over, setOver] = useState(false)
   const inputRef = useRef(null)
   const accept = (files) => {
@@ -70,7 +104,7 @@ function DropZone({ onFiles, multiple, children, busy, kind = 'image' }) {
     >
       {children}
       <button type="button" className="studio-ghost" disabled={busy} onClick={() => inputRef.current.click()}>
-        {busy ? 'Uploading…' : multiple ? `Add ${kind}s` : `Choose ${kind}`}
+        {busy ? `Uploading…${progress != null ? ` ${Math.round(progress * 100)}%` : ''}` : multiple ? `Add ${kind}s` : `Choose ${kind}`}
       </button>
       <span className="studio-drop-hint">or drop {multiple ? 'files' : 'a file'} here</span>
       <input ref={inputRef} type="file" accept={`${kind}/*`} multiple={multiple} hidden
@@ -129,6 +163,7 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
   const [slugTouched, setSlugTouched] = useState(!isNew)
   const [disciplinesText, setDisciplinesText] = useState(initial.disciplines.join(', '))
   const [uploading, setUploading] = useState('')
+  const [uploadProgress, setUploadProgress] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const dirty = useRef(false)
@@ -153,21 +188,29 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
   const folder = `projects/${draft.id || 'draft'}`
 
   const upload = async (key, files, apply) => {
-    const tooBig = files.find((file) => file.size > MAX_UPLOAD_BYTES)
-    if (tooBig) return setError(`${tooBig.name} is larger than 50 MB. Export a shorter or smaller clip and try again.`)
     setUploading(key)
+    setUploadProgress(null)
     setError('')
     try {
       const urls = []
-      for (const file of files) urls.push(await uploadFile(file, folder))
+      for (const file of files) {
+        urls.push(file.type.startsWith('video/')
+          ? await uploadVideo(file, folder, setUploadProgress)
+          : await uploadFile(file, folder))
+      }
       apply(urls)
     } catch (err) {
       const isVideo = files.some((file) => file.type.startsWith('video/'))
-      setError(isVideo && /mime|type|size|exceed/i.test(err.message)
-        ? `Video upload was refused (${err.message}). ${VIDEO_MIGRATION_HINT}`
-        : `Upload failed: ${err.message}`)
+      if (isVideo && (err.status === 413 || /maximum allowed size|too large|exceed/i.test(err.message))) {
+        setError(`This video (${(files[0].size / 1024 / 1024).toFixed(0)} MB) is bigger than Supabase allows. ${VIDEO_SIZE_HINT}`)
+      } else if (isVideo && /mime|type/i.test(err.message)) {
+        setError(`Video upload was refused (${err.message}). ${VIDEO_MIGRATION_HINT}`)
+      } else {
+        setError(`Upload failed: ${err.message}`)
+      }
     } finally {
       setUploading('')
+      setUploadProgress(null)
     }
   }
 
@@ -273,16 +316,21 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
           <Field label="Cover alt text"><input value={draft.alt} onChange={(e) => update({ alt: e.target.value })} placeholder={`${draft.name || 'Project'} website design`} /></Field>
         </div>
         <div className="studio-cover studio-video">
-          <DropZone kind="video" busy={uploading === 'video'} onFiles={(files) => upload('video', files, ([url]) => update({ video: url }))}>
+          <DropZone kind="video" busy={uploading === 'video'} progress={uploading === 'video' ? uploadProgress : null}
+            onFiles={(files) => upload('video', files, ([url]) => update({ video: url }))}>
             {draft.video
               ? <video src={draft.video} muted loop autoPlay playsInline />
               : <span className="studio-drop-empty">Card video · optional</span>}
           </DropZone>
           <div className="studio-video-notes">
             <p className="studio-muted">
-              Plays muted on a loop on the project card, in place of the cover image. Without a video the card shows the cover as usual.
-              MP4, up to 50 MB; a short 16 : 9 clip of 5–15 seconds works best.
+              Plays on the project card in place of the cover image. It starts muted, and visitors can pause it and turn
+              the sound on. Any length; the video is shown whole and exactly as uploaded, never compressed or trimmed.
+              Without a video the card shows the cover as usual.
             </p>
+            <Field label="Or paste a video link" hint="a direct link to an .mp4 or .webm file">
+              <input type="url" value={draft.video || ''} placeholder="https://" onChange={(e) => update({ video: e.target.value.trim() })} />
+            </Field>
             {draft.video && (
               <button type="button" className="studio-ghost is-danger" onClick={() => update({ video: '' })}>Remove video</button>
             )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { readAudioPreference, saveAudioPreference } from './audioPreferences'
+import { VIDEO_SOUND_EVENT } from './videoSound'
 import './music-player.css'
 
 const MUSIC = '/Background%20Music/Background%20Music%20For%20the%20Whole%20Website.mp3'
@@ -8,6 +9,21 @@ export default function MusicPlayer({ active, musicOn, onMusicToggle, showEffect
   const audioRef = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [status, setStatus] = useState('idle')
+  // True while a visitor has a project video playing with its sound on; the music waits until it stops.
+  const [videoAudible, setVideoAudible] = useState(false)
+  const videoAudibleRef = useRef(false)
+
+  useEffect(() => {
+    const audibleVideos = new Set()
+    const onVideoSound = ({ detail }) => {
+      if (detail.on) audibleVideos.add(detail.id)
+      else audibleVideos.delete(detail.id)
+      videoAudibleRef.current = audibleVideos.size > 0
+      setVideoAudible(videoAudibleRef.current)
+    }
+    window.addEventListener(VIDEO_SOUND_EVENT, onVideoSound)
+    return () => window.removeEventListener(VIDEO_SOUND_EVENT, onVideoSound)
+  }, [])
 
   const playAudio = () => {
     const audio = audioRef.current
@@ -55,12 +71,12 @@ export default function MusicPlayer({ active, musicOn, onMusicToggle, showEffect
   // React to active view or musicOn changes
   useEffect(() => {
     const isWanted = musicOn !== undefined ? musicOn : readAudioPreference('music')
-    if (!active || !isWanted) {
+    if (!active || !isWanted || videoAudible) {
       pauseAudio()
-    } else if (active && isWanted) {
+    } else {
       playAudio()
     }
-  }, [active, musicOn])
+  }, [active, musicOn, videoAudible])
 
   // Handle global unlock on first user gesture if browser blocked un-gestured autoplay
   useEffect(() => {
@@ -69,7 +85,7 @@ export default function MusicPlayer({ active, musicOn, onMusicToggle, showEffect
 
     const tryUnlock = () => {
       const isWanted = musicOn !== undefined ? musicOn : readAudioPreference('music')
-      if (active && isWanted && audio.paused) {
+      if (active && isWanted && audio.paused && !videoAudibleRef.current) {
         playAudio()
       }
     }
@@ -82,7 +98,7 @@ export default function MusicPlayer({ active, musicOn, onMusicToggle, showEffect
       const isWanted = musicOn !== undefined ? musicOn : readAudioPreference('music')
       if (document.hidden) {
         audio.pause()
-      } else if (active && isWanted) {
+      } else if (active && isWanted && !videoAudibleRef.current) {
         playAudio()
       }
     }

@@ -70,6 +70,7 @@
 /* Project page: a large player between the title and the overview, styled like the gallery slides. */
 .pv--feature {
   width: 100%;
+  margin-inline: auto;
   /* Sized so the whole player, controls included, fits on screen under the title when the page opens,
      clear of the music buttons fixed to the bottom corner. */
   max-width: max(18rem, calc((100svh - 320px) * 16 / 9));

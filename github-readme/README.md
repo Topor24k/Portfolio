@@ -2,10 +2,9 @@
   KAYEEN DEVSPACE — GitHub profile README
   Built to match the portfolio: same fonts, colors and layouts.
   Every section has a dark and a light version that follows the viewer's GitHub theme.
-  Before publishing, replace every https://YOUR-PORTFOLIO-URL with your live portfolio link.
 -->
 
-<a href="https://YOUR-PORTFOLIO-URL">
+<a href="https://www.kayeen.dev/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
@@ -78,8 +77,8 @@
 </picture>
 
 <p align="center">
-  <a href="https://YOUR-PORTFOLIO-URL/#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/btn-projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/btn-projects-light.svg"><img src="./assets/btn-projects-dark.svg" height="52" alt="View projects"></picture></a>
-  <a href="https://YOUR-PORTFOLIO-URL/#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/btn-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/btn-contact-light.svg"><img src="./assets/btn-contact-dark.svg" height="52" alt="Get in touch"></picture></a>
+  <a href="https://www.kayeen.dev/#projects"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/btn-projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/btn-projects-light.svg"><img src="./assets/btn-projects-dark.svg" height="52" alt="View projects"></picture></a>
+  <a href="https://www.kayeen.dev/#contact"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/btn-contact-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/btn-contact-light.svg"><img src="./assets/btn-contact-dark.svg" height="52" alt="Get in touch"></picture></a>
   <a href="https://github.com/Topor24k?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/btn-github-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/btn-github-light.svg"><img src="./assets/btn-github-dark.svg" height="52" alt="All repositories"></picture></a>
 </p>
 

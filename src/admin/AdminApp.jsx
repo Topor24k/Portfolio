@@ -275,7 +275,14 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
           </Field>
           <Field label="Folder tab label"><input value={draft.tab} onChange={(e) => update({ tab: e.target.value.toUpperCase() })} /></Field>
           <Field label="Type">
-            <select value={draft.projectType} onChange={(e) => update({ projectType: e.target.value })}>
+            <select value={draft.projectType} onChange={(e) => {
+              // Moving a project between sections also swaps the start of its category line.
+              const projectType = e.target.value
+              const [from, to] = projectType === 'client'
+                ? ['PERSONAL PROJECT', 'NATIVE LEGACY PROJECT']
+                : [/^(NATIVE LEGACY|CLIENT) PROJECT/, 'PERSONAL PROJECT']
+              update({ projectType, category: draft.category.replace(typeof from === 'string' ? new RegExp(`^${from}`) : from, to) })
+            }}>
               <option value="client">Native Legacy project</option>
               <option value="personal">Personal project</option>
             </select>

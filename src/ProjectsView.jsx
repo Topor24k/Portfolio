@@ -76,12 +76,10 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
     )
   }
 
-  const clientProjects = projects.filter(
-    (p) => p.projectType === 'client' || p.id === 'qetsiyah-eco-park' || p.id === 'jld-marketing'
-  )
-  const personalProjects = projects.filter(
-    (p) => p.projectType === 'personal' || p.id === 'odyssey'
-  )
+  // The Type chosen in the studio alone decides the section, so every project appears exactly once.
+  const clientProjects = projects.filter((p) => p.projectType === 'client')
+  const personalProjects = projects.filter((p) => p.projectType !== 'client')
+  const countLabel = (list) => `${String(list.length).padStart(2, '0')} PROJECT${list.length === 1 ? '' : 'S'}`
 
   return (
     <div className="projects-view projects-view--grid">
@@ -92,13 +90,14 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
       </header>
 
       {/* Native Legacy (team-built client work) Section */}
+      {clientProjects.length > 0 && (
       <section className="projects-group-section">
         <div className="projects-group-header" data-reveal="up">
           <div className="projects-group-tag">
             <span className="projects-group-dot" />
             <h2 className="projects-group-title">NATIVE LEGACY PROJECTS</h2>
           </div>
-          <span className="projects-group-count">0{clientProjects.length} PROJECTS</span>
+          <span className="projects-group-count">{countLabel(clientProjects)}</span>
         </div>
         <div className="projects-grid">
           {clientProjects.map((project, i) => (
@@ -111,15 +110,17 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Personal Projects Section */}
+      {personalProjects.length > 0 && (
       <section className="projects-group-section">
         <div className="projects-group-header" data-reveal="up">
           <div className="projects-group-tag">
             <span className="projects-group-dot" />
             <h2 className="projects-group-title">PERSONAL PROJECTS</h2>
           </div>
-          <span className="projects-group-count">0{personalProjects.length} PROJECTS</span>
+          <span className="projects-group-count">{countLabel(personalProjects)}</span>
         </div>
         <div className="projects-grid">
           {personalProjects.map((project, i) => (
@@ -132,6 +133,7 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
           ))}
         </div>
       </section>
+      )}
 
 
     </div>

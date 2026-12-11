@@ -3,6 +3,10 @@ import { projects as bundledProjects } from '../projects'
 
 const CACHE_KEY = 'kc_projects_cache_v1'
 
+// Team-built client work is labelled "Native Legacy project". Older records still say
+// "CLIENT PROJECT · …"; they are relabelled here and saved with the new wording on the next edit.
+export const relabelCategory = (category = '') => category.replace(/^CLIENT PROJECT\b/i, 'NATIVE LEGACY PROJECT')
+
 // ── Row ⇄ project mapping ─────────────────────────────────────
 // The site components were written against projects.js; rows are reshaped to match it.
 export function rowToProject(row) {
@@ -14,7 +18,7 @@ export function rowToProject(row) {
     tab: row.tab || row.name?.split(' ')[0]?.toUpperCase() || '',
     name: row.name,
     projectType: row.project_type,
-    category: row.category,
+    category: relabelCategory(row.category),
     archiveDate: row.archive_date,
     breadcrumbs: row.breadcrumbs,
     description: row.description,
@@ -24,6 +28,8 @@ export function rowToProject(row) {
     team: Array.isArray(row.team) ? row.team : [],
     disciplines: row.disciplines || [],
     cover: row.cover,
+    // null until the card-video migration has added the column; '' means "no video".
+    video: typeof row.video === 'string' ? row.video : null,
     alt: row.alt,
     gallery: gallery.map((item) => item.src),
     images: gallery.map((item, i) => ({
@@ -58,6 +64,8 @@ export function projectToRow(project, sortOrder = project.sortOrder ?? 0) {
     team: (project.team || []).map(({ name, role, image, alt }) => ({ name, role, image, alt: alt || name })),
     disciplines: project.disciplines || [],
     cover: project.cover || '',
+    // Only sent when the project has a video field, so saving still works before the video migration runs.
+    ...(typeof project.video === 'string' ? { video: project.video } : {}),
     alt: project.alt || project.name,
     gallery: images.map(({ src, alt, caption }) => ({ src, alt: alt || '', caption: caption || '' })),
     link: project.link || '',

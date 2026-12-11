@@ -22,11 +22,15 @@ import { Roll } from './motion/SplitText'
 import './motion/hero-motion.css'
 import { readAudioPreference, saveAudioPreference } from './audioPreferences'
 import { setSoundMuted, playNavSound, playIdLaceSound, playButtonClickSound, setActiveView, stopGlitchSound } from './soundEffects'
+import { shouldPlayIntro } from './introVisit'
 
 import './mobile.css'
 import './phone.css'
 
 const VALID_VIEWS = ['home', 'projects', 'about', 'contact']
+
+// Decided once per page load: a normal refresh goes straight to the site, a hard refresh replays the opening.
+const PLAY_INTRO = shouldPlayIntro(new URL(import.meta.url).href)
 
 function parseHash(hashStr) {
   const clean = (hashStr || '').replace(/^#\/?/, '').trim()
@@ -74,7 +78,7 @@ function App() {
   const [isLight, setIsLight] = useState(false)
   const [soundOn, setSoundOn] = useState(() => readAudioPreference('effects'))
   const [musicOn, setMusicOn] = useState(() => readAudioPreference('music'))
-  const [showIntro, setShowIntro] = useState(() => !parseHash(window.location.hash)?.projectId)
+  const [showIntro, setShowIntro] = useState(() => PLAY_INTRO && !parseHash(window.location.hash)?.projectId)
   const [isCardOpen, setIsCardOpen] = useState(false)
   const [isProjectDetailOpen, setIsProjectDetailOpen] = useState(() => {
     return Boolean(getInitialNavigation().projectId)

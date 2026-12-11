@@ -4,12 +4,14 @@ import { bundledProjects, projectToRow, refreshProjects, rowToProject } from '..
 import './admin.css'
 
 const OWNER_EMAIL = 'kayeencampana@gmail.com'
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+const VIDEO_MIGRATION_HINT = 'Run supabase/migrations/20261211000000_project_card_video.sql once in the Supabase SQL editor, then try again.'
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
 
 const blankProject = () => ({
-  id: '', published: true, name: '', tab: '', projectType: 'client', category: 'CLIENT PROJECT · ',
+  id: '', published: true, name: '', tab: '', projectType: 'client', category: 'NATIVE LEGACY PROJECT · ',
   archiveDate: `Archive Assemblage · ${new Date().getFullYear()}`, breadcrumbs: '', description: '', details: '',
   overview: { p1: '', p2: '' }, teamLabel: 'Native Legacy', team: [], disciplines: [], cover: '', alt: '',
   images: [], link: '', artifacts: [],
@@ -52,12 +54,12 @@ function Field({ label, hint, children, wide }) {
   )
 }
 
-function DropZone({ onFiles, multiple, children, busy }) {
+function DropZone({ onFiles, multiple, children, busy, kind = 'image' }) {
   const [over, setOver] = useState(false)
   const inputRef = useRef(null)
   const accept = (files) => {
-    const images = [...files].filter((file) => file.type.startsWith('image/'))
-    if (images.length) onFiles(multiple ? images : images.slice(0, 1))
+    const matching = [...files].filter((file) => file.type.startsWith(`${kind}/`))
+    if (matching.length) onFiles(multiple ? matching : matching.slice(0, 1))
   }
   return (
     <div
@@ -68,10 +70,10 @@ function DropZone({ onFiles, multiple, children, busy }) {
     >
       {children}
       <button type="button" className="studio-ghost" disabled={busy} onClick={() => inputRef.current.click()}>
-        {busy ? 'Uploading…' : multiple ? 'Add images' : 'Choose image'}
+        {busy ? 'Uploading…' : multiple ? `Add ${kind}s` : `Choose ${kind}`}
       </button>
       <span className="studio-drop-hint">or drop {multiple ? 'files' : 'a file'} here</span>
-      <input ref={inputRef} type="file" accept="image/*" multiple={multiple} hidden
+      <input ref={inputRef} type="file" accept={`${kind}/*`} multiple={multiple} hidden
         onChange={(event) => { accept(event.target.files); event.target.value = '' }} />
     </div>
   )
@@ -151,6 +153,8 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
   const folder = `projects/${draft.id || 'draft'}`
 
   const upload = async (key, files, apply) => {
+    const tooBig = files.find((file) => file.size > MAX_UPLOAD_BYTES)
+    if (tooBig) return setError(`${tooBig.name} is larger than 50 MB. Export a shorter or smaller clip and try again.`)
     setUploading(key)
     setError('')
     try {
@@ -158,7 +162,10 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
       for (const file of files) urls.push(await uploadFile(file, folder))
       apply(urls)
     } catch (err) {
-      setError(`Upload failed: ${err.message}`)
+      const isVideo = files.some((file) => file.type.startsWith('video/'))
+      setError(isVideo && /mime|type|size|exceed/i.test(err.message)
+        ? `Video upload was refused (${err.message}). ${VIDEO_MIGRATION_HINT}`
+        : `Upload failed: ${err.message}`)
     } finally {
       setUploading('')
     }
@@ -186,7 +193,9 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
     const { data, error: saveError } = await query
     setSaving(false)
     if (saveError) {
-      setError(saveError.code === '23505' ? 'A project with this URL slug already exists.' : saveError.message)
+      setError(saveError.code === '23505' ? 'A project with this URL slug already exists.'
+        : /video/i.test(saveError.message) ? `Your database doesn’t have the video field yet. ${VIDEO_MIGRATION_HINT}`
+        : saveError.message)
       return
     }
     dirty.current = false
@@ -224,11 +233,11 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
           <Field label="Folder tab label"><input value={draft.tab} onChange={(e) => update({ tab: e.target.value.toUpperCase() })} /></Field>
           <Field label="Type">
             <select value={draft.projectType} onChange={(e) => update({ projectType: e.target.value })}>
-              <option value="client">Client project</option>
+              <option value="client">Native Legacy project</option>
               <option value="personal">Personal project</option>
             </select>
           </Field>
-          <Field label="Category line" hint="e.g. CLIENT PROJECT · WEB PLATFORM"><input value={draft.category} onChange={(e) => update({ category: e.target.value.toUpperCase() })} /></Field>
+          <Field label="Category line" hint="e.g. NATIVE LEGACY PROJECT · WEB PLATFORM"><input value={draft.category} onChange={(e) => update({ category: e.target.value.toUpperCase() })} /></Field>
           <Field label="Archive date"><input value={draft.archiveDate} onChange={(e) => update({ archiveDate: e.target.value })} /></Field>
           <Field label="Live site / repository link"><input type="url" value={draft.link} onChange={(e) => update({ link: e.target.value })} placeholder="https://" /></Field>
           <Field label="Disciplines" hint="comma separated">
@@ -262,6 +271,22 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
             {draft.cover ? <img src={draft.cover} alt="" /> : <span className="studio-drop-empty">16 : 9 cover</span>}
           </DropZone>
           <Field label="Cover alt text"><input value={draft.alt} onChange={(e) => update({ alt: e.target.value })} placeholder={`${draft.name || 'Project'} website design`} /></Field>
+        </div>
+        <div className="studio-cover studio-video">
+          <DropZone kind="video" busy={uploading === 'video'} onFiles={(files) => upload('video', files, ([url]) => update({ video: url }))}>
+            {draft.video
+              ? <video src={draft.video} muted loop autoPlay playsInline />
+              : <span className="studio-drop-empty">Card video · optional</span>}
+          </DropZone>
+          <div className="studio-video-notes">
+            <p className="studio-muted">
+              Plays muted on a loop on the project card, in place of the cover image. Without a video the card shows the cover as usual.
+              MP4, up to 50 MB; a short 16 : 9 clip of 5–15 seconds works best.
+            </p>
+            {draft.video && (
+              <button type="button" className="studio-ghost is-danger" onClick={() => update({ video: '' })}>Remove video</button>
+            )}
+          </div>
         </div>
       </section>
 

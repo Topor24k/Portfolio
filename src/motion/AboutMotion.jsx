@@ -29,10 +29,10 @@ export function CountUp({ to, pad = 2 }) {
 
 const STOPS = [
   ['Origin', 'Getafe, Bohol', 'Where the story begins — an island hometown before the move to the city.'],
-  ['Base', 'Davao City', 'Where I study, build and write today.'],
+  ['Base', 'Davao City', 'Where I study and build today.'],
   ['Discipline', 'B.S. Computer Science', 'Academic training channelled into clean, responsive, user-focused interfaces.'],
   ['Collaboration', 'Native Legacy Team', 'Shipping client platforms like Qetsiyah Eco Park and JLD Property Management with Allen and Bern.'],
-  ['Craft', 'Fiction Writer', 'Exploring narrative structure — the same instinct that shapes every interface I design.'],
+  ['Craft', 'Mobile Developer', 'Carrying the same clean, user-focused interfaces from the browser to the phone.'],
 ]
 
 // A vertical route that draws itself as you scroll, lighting each stop it passes.

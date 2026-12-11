@@ -4,8 +4,7 @@ import { playHomeGlitchSound, stopGlitchSound } from './soundEffects'
 const ROLES = [
   'CREATIVE DEVELOPER',
   'WEB DEVELOPER',
-  'GRAPHIC DESIGNER',
-  'FICTION WRITER',
+  'MOBILE DEVELOPER',
 ]
 
 const GLYPHS = '!/<>-_\\*~01XZ?#&§@[]{}—=+*^'
@@ -106,10 +105,6 @@ export default function GlitchRole() {
 
   const handleManualGlitch = () => {
     if (isGlitching) return
-    if (ROLES[roleIndexRef.current] === 'FICTION WRITER') {
-      triggerGlitch('FICTION WRITER', 'FICTION WRITER')
-      return
-    }
     const prev = roleIndexRef.current
     const next = (prev + 1) % ROLES.length
     roleIndexRef.current = next

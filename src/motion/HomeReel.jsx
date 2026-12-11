@@ -4,14 +4,14 @@ import { clamp, lerp, motion, onFrame } from './engine'
 import { Roll, ScrubText, SplitText } from './SplitText'
 import './home-reel.css'
 
-const ROLES = ['Creative Developer', 'Web Developer', 'Graphic Designer', 'Fiction Writer']
-const STACK = ['React', 'JavaScript', 'TypeScript', 'UI / UX', 'Motion', 'Full-Stack', 'WebGL']
+const ROLES = ['Web Developer', 'Creative Developer', 'Mobile Developer']
+const STACK = ['TypeScript', 'Dart', 'JavaScript', 'Python']
 
 const CAPABILITIES = [
   ['Front-End Development', 'Responsive interfaces in React, JavaScript & TypeScript'],
   ['UI / UX Design', 'Intuitive flows, editorial layouts and design systems'],
   ['Full-Stack Builds', 'Reservation systems, inquiry pipelines and back offices'],
-  ['Narrative & Writing', 'A fiction writer’s instinct for story in every brand'],
+  ['Mobile Development', 'Cross-platform mobile apps built with Dart'],
 ]
 
 // Rows drift continuously; scrolling speeds them up and flips their direction.

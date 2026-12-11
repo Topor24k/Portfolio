@@ -91,12 +91,12 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
         <SplitText as="h1" className="projects-title" text="SELECTED WORK" />
       </header>
 
-      {/* Client Projects Section */}
+      {/* Native Legacy (team-built client work) Section */}
       <section className="projects-group-section">
         <div className="projects-group-header" data-reveal="up">
           <div className="projects-group-tag">
             <span className="projects-group-dot" />
-            <h2 className="projects-group-title">CLIENT PROJECTS</h2>
+            <h2 className="projects-group-title">NATIVE LEGACY PROJECTS</h2>
           </div>
           <span className="projects-group-count">0{clientProjects.length} PROJECTS</span>
         </div>

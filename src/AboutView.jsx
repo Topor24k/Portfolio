@@ -97,7 +97,7 @@ export default function AboutView({ onNavigate }) {
               </h1>
               <p className="about-role" data-reveal="up" style={{ '--reveal-delay': '200ms' }}>
                 B.S. Computer Science student<br />
-                Front-end design & development
+                Web, creative & mobile development
               </p>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function AboutView({ onNavigate }) {
             {[
               ['Age', <CountUp to={21} />],
               ['Featured projects', <CountUp to={projects.length} />],
-              ['Roles I play', <CountUp to={4} />],
+              ['Roles I play', <CountUp to={3} />],
               ['Based in', 'Davao'],
             ].map(([label, value], i) => (
               <div className="about-stat" key={label} data-reveal="up" style={{ '--reveal-delay': `${i * 90}ms` }}>
@@ -131,12 +131,12 @@ export default function AboutView({ onNavigate }) {
             <div className="about-prose" data-reveal="up" style={{ '--reveal-delay': '150ms' }}>
               <p className="about-lead">
                 I am Kayeen M. Campaña, a 21-year-old Computer Science student from Davao City,
-                originally from Getafe, Bohol. I have a strong foundation in front-end web development.
+                originally from Getafe, Bohol. I build for the web and for mobile, with a strong foundation in front-end development.
               </p>
               <p>
                 Currently pursuing a Bachelor of Science in Computer Science, I channel my academic
-                training into crafting clean, responsive, and user-focused web interfaces. My primary
-                focus lies in front-end design — turning ideas into intuitive digital experiences.
+                training into crafting clean, responsive, and user-focused interfaces for the web and mobile.
+                I work in TypeScript, JavaScript, Dart and Python — turning ideas into intuitive digital experiences.
               </p>
             </div>
           </div>

@@ -1,5 +1,39 @@
+import { useEffect, useRef } from 'react'
 import './folder-card.css'
 import LazyImage from './LazyImage'
+
+// A muted, looping clip in the cover slot. It only plays while the card is on screen, and stays on
+// its poster (the cover image) for visitors who ask for reduced motion.
+function CardVideo({ src, poster }) {
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    video.muted = true
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !reduced.matches) video.play().catch(() => {})
+      else video.pause()
+    }, { threshold: 0.25 })
+    observer.observe(video)
+    return () => observer.disconnect()
+  }, [src])
+
+  return (
+    <video
+      ref={videoRef}
+      className="folder-cover-img folder-cover-video"
+      src={src}
+      poster={poster || undefined}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+    />
+  )
+}
 
 export default function FolderCard({ project, index, onSelect }) {
   return (
@@ -34,15 +68,19 @@ export default function FolderCard({ project, index, onSelect }) {
       {/* Main card body */}
       <div className="folder-body">
         <span className="tilt-glare" aria-hidden="true" />
-        {/* Cover image */}
+        {/* Cover: the project's video when one is uploaded, otherwise the cover image */}
         <div className="folder-cover">
-          <LazyImage
-            src={project.cover}
-            alt={project.alt}
-            className="folder-cover-img"
-            aspectRatio="16 / 9"
-            loading="lazy"
-          />
+          {project.video ? (
+            <CardVideo src={project.video} poster={project.cover} />
+          ) : (
+            <LazyImage
+              src={project.cover}
+              alt={project.alt}
+              className="folder-cover-img"
+              aspectRatio="16 / 9"
+              loading="lazy"
+            />
+          )}
         </div>
 
         {/* Project details */}

@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import AboutWorkbench from './AboutWorkbench'
 import LazyImage from './LazyImage'
 import { ScrubText, SplitText } from './motion/SplitText'
-import { AboutJourney, CountUp } from './motion/AboutMotion'
+import { motion } from './motion/engine'
+import { useDepth } from './motion/useDepth'
 import { VelocityMarquee } from './motion/HomeReel'
 import { useProjects } from './lib/projectStore'
 import './about-view.css'
@@ -60,21 +62,48 @@ function useRotatingHeadline() {
   return displayedWords
 }
 
-const interests = [
-  ['Writing', 'Structuring thoughts, organizing internal narratives, and practicing clear communication.'],
-  ['Gaming', 'Immersive world-building, reflex training, and unraveling complex game mechanics.'],
-  ['Eating', 'Savoring local gastronomy, comforting rituals, and discovering new flavors with friends.'],
-  ['Board Games', 'Exploring strategy, solving challenges, and sharing a little friendly competition around the table.'],
+// Typed in its own component so each keystroke doesn't re-render the page below it.
+function Headline() {
+  const words = useRotatingHeadline()
+  return (
+    <h1 id="about-title" className="about-headline" aria-label="Keen, Meticulous, Creative. Kayeen Melecio Campaña.">
+      <span aria-hidden="true">{words[0] || '\u00A0'}</span>
+      <span aria-hidden="true">{words[1] || '\u00A0'}</span>
+      <span className="about-accent" aria-hidden="true">{words[2] || '\u00A0'}</span>
+    </h1>
+  )
+}
+
+// The three screens standing behind Kayeen. Odyssey uses the picture that shows the app on a phone.
+const DESK_SCREENS = [
+  { id: 'ge-cloud' },
+  { id: 'odyssey', picture: 'every-trip-deserves-a-story', phone: true },
+  { id: 'jld-marketing' },
 ]
 
+const deskScreens = (projects) => DESK_SCREENS.flatMap(({ id, picture, phone }) => {
+  const project = projects.find((item) => item.id === id)
+  if (!project) return []
+  const match = picture && project.images?.find((image) => image.src.includes(picture))
+  return [{ id, src: match ? match.src : project.cover, phone: Boolean(phone && match) }]
+})
+
+const scrollToWork = () => document.getElementById('what-i-do')
+  ?.scrollIntoView({ behavior: motion.reduced ? 'auto' : 'smooth', block: 'start' })
+
 export default function AboutView({ onNavigate }) {
-  const headlineWords = useRotatingHeadline()
-  const projects = useProjects()
+  const screens = deskScreens(useProjects())
+  const coverRef = useRef(null)
+  const deskRef = useRef(null)
+  const nextRef = useRef(null)
+  useDepth(coverRef)
+  useDepth(deskRef)
+  useDepth(nextRef)
 
   return (
     <article className="about-view" aria-label="About Kayeen M. Campaña">
       <div className="about-container">
-        <section className="about-cover" aria-labelledby="about-title">
+        <section className="about-cover" aria-labelledby="about-title" ref={coverRef}>
           <div className="about-hero-grid">
             <figure className="about-portrait">
               <LazyImage
@@ -86,19 +115,16 @@ export default function AboutView({ onNavigate }) {
                 fetchPriority="high"
                 loading="eager"
               />
-              <figcaption className="about-sr-only">Fig. 01 / Portrait & stance</figcaption>
             </figure>
             <div className="about-hero-copy">
-              <p className="about-label" data-reveal="up">What I Am / Who I Am / What I Do</p>
-              <h1 id="about-title" className="about-headline" aria-label="Keen, Meticulous, Creative. Kayeen Melecio Campaña.">
-                <span aria-hidden="true">{headlineWords[0] || '\u00A0'}</span>
-                <span aria-hidden="true">{headlineWords[1] || '\u00A0'}</span>
-                <span className="about-accent" aria-hidden="true">{headlineWords[2] || '\u00A0'}</span>
-              </h1>
-              <p className="about-role" data-reveal="up" style={{ '--reveal-delay': '200ms' }}>
+              <Headline />
+              <p className="about-role">
                 B.S. Computer Science student<br />
                 Web, creative & mobile development
               </p>
+              <button type="button" className="about-action about-jump" data-magnetic="0.2" onClick={scrollToWork}>
+                See what I do <span aria-hidden="true">↓</span>
+              </button>
             </div>
           </div>
 
@@ -106,26 +132,24 @@ export default function AboutView({ onNavigate }) {
             <span>Kayeen M. Campaña</span>
             <span>Getafe, Bohol <span aria-hidden="true">→</span> Davao <span className="about-caption-separator">/</span> Age 21</span>
           </div>
-
-          <dl className="about-stats">
-            {[
-              ['Age', <CountUp to={21} />],
-              ['Featured projects', <CountUp to={projects.length} />],
-              ['Roles I play', <CountUp to={3} />],
-              ['Based in', 'Davao'],
-            ].map(([label, value], i) => (
-              <div className="about-stat" key={label} data-reveal="up" style={{ '--reveal-delay': `${i * 90}ms` }}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
 
+        <AboutWorkbench onNavigate={onNavigate} />
+
         <section className="about-foundation about-section" aria-labelledby="about-foundation-title">
+          <figure className="desk" ref={deskRef}>
+            <div className="desk-box">
+              <span className="desk-wall" aria-hidden="true" />
+              {screens.map(({ id, src, phone }, i) => (
+                <img key={id} className={`desk-screen is-${i}${phone ? ' is-phone' : ''}`} src={src} alt="" loading="lazy" decoding="async" />
+              ))}
+              <img className="desk-person" src="/About%20Me%20Images/kayeen-at-work.webp" width="779" height="913" loading="lazy" decoding="async"
+                alt="Kayeen in a white shirt and lanyard, chin on hand and the other hand on a mouse, studying a screen" />
+              <span className="desk-edge" aria-hidden="true" />
+            </div>
+          </figure>
           <div className="about-foundation-copy">
             <header data-reveal="up">
-              <p className="about-label">01 The foundation</p>
               <h2 id="about-foundation-title" className="about-section-title"><SplitText text="The person" reveal={false} /><br /><SplitText text="behind the pixels." reveal={false} delay={120} /></h2>
             </header>
             <div className="about-prose" data-reveal="up" style={{ '--reveal-delay': '150ms' }}>
@@ -138,27 +162,13 @@ export default function AboutView({ onNavigate }) {
                 training into crafting clean, responsive, and user-focused interfaces for the web and mobile.
                 I work in TypeScript, JavaScript, Dart and Python — turning ideas into intuitive digital experiences.
               </p>
+              <p>
+                Stepping back from the screen is just as vital as the time spent coding. Rest, curiosity,
+                and sensory balance keep the creative instinct sharp and ready for the next challenge.
+              </p>
             </div>
           </div>
-          <figure className="about-photo-story" data-reveal="clip" data-tilt>
-            <LazyImage
-              className="about-photo-story-mirrored"
-              src="/About%20Me%20Images/My%20Projects%20Side%20Photo.png"
-              alt="Kayeen looking up from a laptop at a café table"
-              width="1070"
-              height="1082"
-              aspectRatio="1070 / 1082"
-              loading="lazy"
-              decoding="async"
-            />
-            <span className="tilt-glare" aria-hidden="true" />
-            <figcaption>
-              <span>Davao City · Workspace & craft</span>
-            </figcaption>
-          </figure>
         </section>
-
-        <AboutJourney />
 
         <section className="about-philosophy about-section" aria-labelledby="about-philosophy-title">
           <span className="about-quote-mark" data-parallax="0.25" aria-hidden="true"><span>“</span></span>
@@ -170,62 +180,28 @@ export default function AboutView({ onNavigate }) {
           />
         </section>
 
-        <section className="about-escapes about-section" aria-labelledby="about-escapes-title">
-          <div className="about-escapes-copy">
-            <p className="about-label" data-reveal="up">03 Creative escapes</p>
-            <h2 id="about-escapes-title" className="about-section-title" data-reveal="up">A little life<br /><span className="about-accent">beyond the screen.</span></h2>
-            <div className="about-prose">
-              <p>
-                Stepping back from the screen is just as vital as the time spent coding. Rest, curiosity,
-                and sensory balance keep the creative instinct sharp and ready for the next challenge.
-              </p>
-            </div>
-            <ol className="about-interests">
-              {interests.map(([title, description], index) => (
-                <li key={title} data-reveal="up" style={{ '--reveal-delay': `${index * 90}ms` }}>
-                  <span className="about-interest-number" aria-hidden="true">0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <figure className="about-photo-story" data-reveal="clip" data-tilt>
-            <LazyImage
-              src="/About%20Me%20Images/Thank%20You%20Side%20Photo.png"
-              alt="Kayeen smiling and making a peace sign, with coffee and a ThinkPad"
-              width="1233"
-              height="1135"
-              aspectRatio="1233 / 1135"
-              loading="lazy"
-              decoding="async"
-            />
-            <span className="tilt-glare" aria-hidden="true" />
-            <figcaption>
-              <span>{interests.map(([title]) => title).join(' · ')}</span>
-            </figcaption>
-          </figure>
-        </section>
-
         <section className="about-marquee" aria-hidden="true">
           <VelocityMarquee items={['Let’s collaborate', 'Design', 'Code', 'Story']} />
         </section>
 
-        <section className="about-next" aria-labelledby="about-next-title" data-reveal="up">
-          <div>
-            <p className="about-label">Ready to collaborate?</p>
-            <h2 id="about-next-title" className="about-section-title">Explore the craft.</h2>
+        <section className="about-next" aria-labelledby="about-next-title" ref={nextRef}>
+          <div className="about-next-copy">
+            <h2 id="about-next-title" className="about-section-title">Your turn.<br />Let’s build something.</h2>
+            {onNavigate && (
+              <div className="about-actions">
+                <button type="button" className="about-action" data-magnetic="0.2" onClick={() => onNavigate('contact')}>
+                  Get in touch <span aria-hidden="true">↗</span>
+                </button>
+                <button type="button" className="about-action about-action--quiet" data-magnetic="0.2" onClick={() => onNavigate('projects')}>
+                  View projects <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            )}
           </div>
-          {onNavigate && (
-            <div className="about-actions">
-              <button type="button" className="about-action" data-magnetic="0.2" onClick={() => onNavigate('projects')}>
-                View projects <span aria-hidden="true">↗</span>
-              </button>
-              <button type="button" className="about-action about-action--quiet" data-magnetic="0.2" onClick={() => onNavigate('contact')}>
-                Get in touch <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-          )}
+          <div className="about-next-person" data-reveal="rise">
+            <img src="/About%20Me%20Images/kayeen-peace.webp" width="960" height="873" loading="lazy" decoding="async"
+              alt="Kayeen smiling behind a ThinkPad, holding an iced coffee and making a peace sign" />
+          </div>
         </section>
       </div>
     </article>

@@ -100,7 +100,7 @@
 
   /* Footer and page ends clear the dock. */
   .site-footer { padding-bottom: calc(var(--dock-space) + .5rem); }
-  .about-view, .contact-view, .projects-view--grid { padding-bottom: 1.5rem; }
+  .contact-view, .projects-view--grid { padding-bottom: 1.5rem; }
 
   /* Tactile press states everywhere a thumb can land. */
   :is(button, a, [role='button'], .contact-choice-label):active { opacity: .78; }

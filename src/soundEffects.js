@@ -430,3 +430,36 @@ export function playGlitchSound(scope = 'home') {
   else if (scope === 'contact') playContactGlitchSound()
   else if (scope === 'footer') playFooterGlitchSound(true)
 }
+
+// Wooden taps for the About page board, synthesised so there is no extra file to load.
+function playKnock({ delay = 0, pitch = 320, volume = 0.16, length = 0.07 } = {}) {
+  if (soundMuted || activeView !== 'about' || typeof window === 'undefined') return
+  try {
+    const ctx = getAudioContext(true)
+    if (!ctx) return
+    const at = ctx.currentTime + delay
+    const tone = ctx.createOscillator()
+    const gain = ctx.createGain()
+    tone.type = 'triangle'
+    tone.frequency.setValueAtTime(pitch, at)
+    tone.frequency.exponentialRampToValueAtTime(pitch * 0.45, at + length)
+    gain.gain.setValueAtTime(0.0001, at)
+    gain.gain.exponentialRampToValueAtTime(volume, at + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length)
+    tone.connect(gain)
+    gain.connect(ctx.destination)
+    tone.onended = () => { tone.disconnect(); gain.disconnect() }
+    tone.start(at)
+    tone.stop(at + length + 0.02)
+  } catch (_) {}
+}
+
+export function playHopSound(step = 0) {
+  playKnock({ pitch: 300 + (step % 6) * 34 })
+}
+
+export function playDiceSound() {
+  ;[0, 0.13, 0.31, 0.52, 0.69, 0.8].forEach((delay, i) => {
+    playKnock({ delay: delay + 0.18, pitch: 460 + (i % 2) * 130, volume: 0.15 - i * 0.018, length: 0.05 })
+  })
+}

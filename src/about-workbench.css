@@ -1,0 +1,91 @@
+/* ── The workbench: a screen assembled in 3D as you scroll ── */
+.bench { position: relative; height: 420svh; border-top: 1px solid var(--about-rule); }
+.bench-stage {
+  position: sticky; top: 0; display: grid; grid-template-columns: minmax(17rem, .72fr) minmax(0, 1.4fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center;
+  height: 100svh; padding-block: 5.5rem 2rem;
+}
+.bench-copy { position: relative; z-index: 2; }
+.bench-copy .about-section-title { margin-bottom: clamp(1.5rem, 4vh, 3rem); }
+.bench-steps { margin: 0 0 clamp(1.5rem, 4vh, 2.5rem); padding: 0; list-style: none; border-bottom: 1px solid var(--about-rule); }
+.bench-steps li { border-top: 1px solid var(--about-rule); }
+.bench-steps button {
+  display: block; width: 100%; min-height: 3rem; padding: .55rem 0; border: 0; background: none; color: var(--about-muted); text-align: left;
+  font-family: 'Oswald', Impact, sans-serif; font-size: clamp(1.15rem, 1.7vw, 1.65rem); font-weight: 600; line-height: 1.2; text-transform: uppercase; transition: color .3s ease, translate .5s cubic-bezier(.16, 1, .3, 1);
+}
+.bench-steps li.is-active button { color: var(--about-accent); }
+.bench-steps button:focus-visible { outline: 2px solid var(--about-accent); outline-offset: 3px; }
+@media (hover: hover) { .bench-steps button:hover { color: var(--about-ink); translate: 8px 0; } }
+.bench-steps li > div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s cubic-bezier(.16, 1, .3, 1); }
+.bench-steps li.is-active > div { grid-template-rows: 1fr; }
+.bench-steps li p { overflow: hidden; max-width: 42ch; margin: 0; color: var(--about-ink); font-size: clamp(.875rem, 1.03vw, 1rem); line-height: 1.7; letter-spacing: -.02em; }
+.bench-steps li p::after { content: ''; display: block; height: 1rem; }
+
+/* Everything inside the stack is sized in em, so the whole model scales with one number. */
+.bench-scene { display: grid; place-items: center; container-type: inline-size; perspective: 1700px; min-height: 60svh; }
+.bench-stack { position: relative; width: 40em; height: 25em; font-size: min(2.3cqw, 2.5svh); transform-style: preserve-3d; transform: rotateX(57deg) rotateZ(-38deg) scale(.86); }
+.bench-layer { position: absolute; inset: 0; overflow: hidden; border: .12em solid var(--about-ink); background: var(--about-paper); opacity: 0; }
+.bench-layer:first-child { opacity: 1; }
+.bench-layer svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: .5; }
+.is-plan { background: transparent; border-style: dashed; color: var(--about-muted); box-shadow: 0 0 4em rgb(0 0 0 / 12%); }
+.is-plan svg { stroke: var(--about-ink); stroke-opacity: .75; }
+
+.is-code { border-color: #101010; background: #101010; color: #cfc9bd; }
+.bench-code { height: 100%; }
+.bench-code p { display: flex; gap: 1.6em; margin: 0; padding: 1em 1.6em; border-bottom: .08em solid rgb(246 243 237 / 22%); }
+.bench-code p > * { color: #9a958a; font-size: 1.15em; font-weight: 400; }
+.bench-code p > b { color: #f04b42; }
+.bench-code pre { margin: 0; padding: 1.9em 1.6em; font-family: 'DM Mono', monospace; }
+.bench-code code { display: block; font-size: 1.42em; line-height: 2; }
+.bench-code code i { display: inline-block; width: 2em; color: #6f6b62; font-style: normal; }
+.bench-code code b { color: #f04b42; font-weight: 500; }
+
+.is-motion { border-color: #f04b42; background: #f04b42; color: #101010; }
+.bench-motion, .bench-motion svg { position: absolute; inset: 0; }
+.bench-motion svg { stroke-width: 1.1; }
+.bench-motion .is-handle { stroke-width: .5; stroke-dasharray: 2 2; }
+.bench-motion i {
+  position: absolute; left: 0; top: 0; width: 8.4em; height: 5.4em; background: #f7f3ec; border: .14em solid #101010;
+  animation: bench-slide 2.8s cubic-bezier(.65, 0, .2, 1) infinite alternate;
+}
+.bench-motion i:nth-of-type(1) { opacity: .25; animation-delay: .18s; }
+.bench-motion i:nth-of-type(2) { opacity: .45; animation-delay: .12s; }
+.bench-motion i:nth-of-type(3) { opacity: .7; animation-delay: .06s; }
+@keyframes bench-slide { from { transform: translate(2.4em, 17.4em); } to { transform: translate(29.2em, 1.6em); } }
+
+.is-done { border-color: #101010; background: #f7f3ec; box-shadow: 0 0 5em rgb(0 0 0 / 22%); }
+.is-done svg { fill: #101010; stroke: none; font-family: 'DM Mono', monospace; }
+.is-done .is-type { font-family: 'Oswald', Impact, sans-serif; font-weight: 700; text-transform: uppercase; }
+.is-done .is-red { fill: #f04b42; }
+.is-done .is-ink { fill: #101010; }
+.is-done .is-paper, .is-done .is-light { fill: #f7f3ec; }
+.is-done .is-line { fill: none; stroke: #101010; stroke-width: .9; }
+.is-done .is-line.is-light { stroke: #f7f3ec; }
+
+@media (max-width: 1000px) {
+  .bench-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: .5rem; padding-block: 4.75rem 6rem; }
+  .bench-scene { order: -1; min-height: 0; height: 100%; }
+  .bench-stack { font-size: min(2.35cqw, 1.45svh); }
+  .bench-copy .about-section-title { margin-bottom: .9rem; }
+  .bench-copy .about-section-title br { display: none; }
+  .bench-steps { margin-bottom: 1rem; }
+  .bench-steps button { min-height: 2.6rem; padding-block: .35rem; }
+}
+@media (max-width: 760px) {
+  .bench { height: 380svh; }
+  .bench-stage { padding-bottom: calc(var(--dock-space) + .25rem); }
+  .bench-copy .about-section-title { font-size: clamp(1.75rem, 8vw, 2.5rem); }
+  .bench-steps button { font-size: 1.1rem; }
+  .bench-link { min-height: 48px; }
+}
+
+/* Without motion: no pinning, just the model with every step written out beside it. */
+@media (prefers-reduced-motion: reduce) {
+  .bench { height: auto; }
+  .bench-stage { position: static; height: auto; padding-block: var(--about-space); }
+  .bench-scene { min-height: 26em; }
+  .bench-steps li > div { grid-template-rows: 1fr; transition: none; }
+  .bench-steps button { color: var(--about-ink); }
+  .bench-stack { transform: none; }
+  .bench-layer { opacity: 1; }
+  .bench-motion i { animation: none; }
+}

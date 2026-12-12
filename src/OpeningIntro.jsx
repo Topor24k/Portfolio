@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { INTRO_DURATION, INTRO_WORDS, introFrame } from './introTimeline'
 import { createIntroStage } from './introStage'
 import HeroField from './motion/HeroField'
@@ -28,7 +28,8 @@ const timecode = (seconds) => {
   return `00:${String(whole).padStart(2, '0')}:${String(frames).padStart(2, '0')}`
 }
 
-export default function OpeningIntro({ soundOn, onSoundChange, onComplete, isLight = false }) {
+// The opening always plays with sound, whatever the visitor's SFX setting is on the site itself.
+export default function OpeningIntro({ onComplete, isLight = false }) {
   const dialogRef = useRef(null)
   const audioRef = useRef(null)
   const startRef = useRef(null)
@@ -76,8 +77,6 @@ export default function OpeningIntro({ soundOn, onSoundChange, onComplete, isLig
     }
   }, [])
 
-  useEffect(() => { audioRef.current.muted = !soundOn }, [soundOn])
-
   const silentFallback = () => {
     if (finished.current || clock.current.mode === 'idle') return
     audioRef.current.pause()
@@ -93,7 +92,7 @@ export default function OpeningIntro({ soundOn, onSoundChange, onComplete, isLig
     setRunning(true)
     const audio = audioRef.current
     audio.volume = .65
-    audio.muted = !soundOn
+    audio.muted = false
     audio.play().then(() => {
       if (finished.current || clock.current.mode !== 'pending') { audio.pause(); return }
       clock.current.mode = 'audio'
@@ -269,10 +268,6 @@ export default function OpeningIntro({ soundOn, onSoundChange, onComplete, isLig
       <div className="intro-actions">
         <button ref={startRef} className="intro-enter" type="button" data-magnetic="0.3" onClick={start}>
           Enter Devspace <span aria-hidden="true">↗</span>
-        </button>
-        <button className="intro-sound" type="button" aria-pressed={soundOn} onClick={() => onSoundChange?.(!soundOn)}>
-          <span className={`intro-sound-bars${soundOn ? ' is-on' : ''}`} aria-hidden="true"><i /><i /><i /><i /></span>
-          Sound {soundOn ? 'on' : 'off'}
         </button>
       </div>
       <div className="intro-meta intro-meta--bottom" aria-hidden="true">

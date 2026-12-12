@@ -277,8 +277,7 @@ function App() {
   return (
     <main className={`portfolio-shell ${isLight ? 'light' : 'dark'}${isProjectDetailOpen ? ' is-detail' : ''}`}>
       <MotionLayer />
-      {showIntro && <OpeningIntro soundOn={soundOn} isLight={isLight}
-        onSoundChange={changeSound}
+      {showIntro && <OpeningIntro isLight={isLight}
         onComplete={() => {
           setShowIntro(false)
           requestAnimationFrame(() => document.getElementById('hero-title')?.focus({ preventScroll: true }))

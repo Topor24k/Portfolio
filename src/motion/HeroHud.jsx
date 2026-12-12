@@ -30,7 +30,7 @@ export default function HeroHud() {
       <span className="hud-mark hud-mark--bl" />
       <span className="hud-mark hud-mark--br" />
 
-      <p className="hud-status"><i /> Open for projects <span>/ 2026</span></p>
+      <p className="hud-status">Open for projects <span>/ 2026</span></p>
 
       <div className="hud-readout">
         <p><span>PHT</span> <b ref={timeRef}>--:--:--</b></p>

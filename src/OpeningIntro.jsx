@@ -260,7 +260,7 @@ export default function OpeningIntro({ onComplete, isLight = false }) {
         <span>KC / Devspace</span>
         <span>Portfolio — 2026</span>
       </div>
-      <p className="intro-kicker"><span aria-hidden="true" />Creative developer · Davao City, PH</p>
+      <p className="intro-kicker">Creative developer · Davao City, PH</p>
       <h1 aria-label="Kayeen Devspace">
         <span className="intro-cover-line" aria-hidden="true">{chars('KAYEEN', 'intro-cover-char')}</span>{' '}
         <span className="intro-cover-line intro-cover-accent" aria-hidden="true">{chars('DEVSPACE', 'intro-cover-char')}</span>

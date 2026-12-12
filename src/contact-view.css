@@ -129,7 +129,6 @@
 .contact-composition { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(3rem, 7vw, 8rem); }
 .contact-intro { min-width: 0; }
 .contact-kicker { display: flex; align-items: center; gap: .65rem; margin: 0 0 1.8rem; font-size: .68rem; color: var(--inquiry-muted); }
-.contact-kicker > span { width: .45rem; height: .45rem; background: #f04b42; border-radius: 50%; flex-shrink: 0; }
 .contact-intro h1 { margin: 0; font-family: 'Oswald', Impact, sans-serif; font-weight: 700; font-size: clamp(4rem, 7.8vw, 9rem); line-height: .97; letter-spacing: -.055em; }
 .contact-intro h1 > span.contact-title-highlight { color: #f04b42; }
 

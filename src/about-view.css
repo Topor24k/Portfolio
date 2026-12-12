@@ -397,12 +397,6 @@
 .journey-line { position: absolute; top: .5rem; bottom: .5rem; left: clamp(.6rem, 2vw, 2rem); width: 1px; background: var(--about-rule); }
 .journey-line i { position: absolute; inset: 0; background: var(--about-accent); transform-origin: 50% 0; transform: scaleY(0); }
 .journey-stop { position: relative; display: grid; grid-template-columns: minmax(10rem, .5fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: baseline; padding: clamp(1.5rem, 3vw, 2.6rem) 0; border-bottom: 1px solid var(--about-rule); }
-.journey-dot {
-  position: absolute; top: calc(clamp(1.5rem, 3vw, 2.6rem) + .55em); left: calc(clamp(.6rem, 2vw, 2rem) - clamp(2.5rem, 6vw, 6rem) - 6px);
-  width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--about-rule); background: var(--about-paper);
-  transition: background-color .4s ease, border-color .4s ease, box-shadow .6s ease, scale .6s cubic-bezier(.34, 1.56, .64, 1);
-}
-.journey-stop.is-passed .journey-dot { background: var(--about-accent); border-color: var(--about-accent); box-shadow: 0 0 0 6px rgb(240 75 66 / 18%); scale: 1.15; }
 .journey-index { color: var(--about-muted); font-size: clamp(.6rem, .75vw, .72rem); letter-spacing: .16em; text-transform: uppercase; transition: color .4s ease; }
 .journey-stop.is-passed .journey-index { color: var(--about-accent); }
 .journey-stop h3 { margin: 0; font-family: 'Oswald', Impact, sans-serif; font-size: clamp(1.6rem, 3vw, 3rem); font-weight: 600; line-height: 1.05; letter-spacing: -.02em; text-transform: uppercase; opacity: .35; transition: opacity .5s ease; }

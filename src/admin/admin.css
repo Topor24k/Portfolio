@@ -21,7 +21,6 @@
 
 .studio-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .studio-kicker { display: flex; align-items: center; gap: .6rem; margin: 0 0 .9rem; color: var(--accent); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; }
-.studio-kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 .studio-muted { margin: 0; color: var(--muted); line-height: 1.7; }
 .studio-primary, .studio-ghost, .studio-chip, .studio-pill {
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 42px; padding: 0 1.1rem;

@@ -137,7 +137,7 @@ function SignIn({ notice }) {
   return (
     <main className="studio-gate">
       <form className="studio-gate-card" onSubmit={signIn}>
-        <p className="studio-kicker"><i /> KC / Devspace — Studio</p>
+        <p className="studio-kicker">KC / Devspace — Studio</p>
         <h1>Owner<br /><span>access.</span></h1>
         <p className="studio-muted">This area manages the projects shown on the portfolio. It isn't linked anywhere on the site.</p>
         <Field label="Email">
@@ -251,7 +251,7 @@ function ProjectEditor({ initial, isNew, teamPresets, onCancel, onSaved, onDelet
     <form className="studio-editor" onSubmit={save}>
       <header className="studio-editor-head">
         <div>
-          <p className="studio-kicker"><i /> {isNew ? 'New project' : 'Editing'}</p>
+          <p className="studio-kicker">{isNew ? 'New project' : 'Editing'}</p>
           <h2>{draft.name || 'Untitled project'}</h2>
         </div>
         <div className="studio-row">
@@ -542,7 +542,7 @@ function Dashboard({ session }) {
         <main className="studio-main">
           <div className="studio-head">
             <div>
-              <p className="studio-kicker"><i /> Portfolio archive</p>
+              <p className="studio-kicker">Portfolio archive</p>
               <h1>Projects <span>{rows ? String(rows.length).padStart(2, '0') : '—'}</span></h1>
             </div>
             <button className="studio-primary" type="button" disabled={Boolean(loadError)}

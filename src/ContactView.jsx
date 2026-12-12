@@ -220,7 +220,7 @@ export default function ContactView({ onNavigate }) {
     <div className="contact-container">
       <div className="contact-composition">
         <div className="contact-intro">
-          <p className="contact-kicker" data-reveal="up"><span aria-hidden="true" /> Reach Out.</p>
+          <p className="contact-kicker" data-reveal="up">Reach Out.</p>
           <h1 id="contact-title" data-reveal="up">YOUR<br /><GlitchHeadingWord /><br /><span className="contact-title-highlight">ONLINE.</span></h1>
           <p className="contact-lead" data-reveal="up" style={{ '--reveal-delay': '120ms' }}>Your first website starts here.</p>
           <p className="contact-description" data-reveal="up" style={{ '--reveal-delay': '200ms' }}>Tell me what you’re building. My team and I will help turn your business into a website that feels like you and works for your customers.</p>

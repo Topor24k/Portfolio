@@ -94,7 +94,6 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
       <section className="projects-group-section">
         <div className="projects-group-header" data-reveal="up">
           <div className="projects-group-tag">
-            <span className="projects-group-dot" />
             <h2 className="projects-group-title">NATIVE LEGACY PROJECTS</h2>
           </div>
           <span className="projects-group-count">{countLabel(clientProjects)}</span>
@@ -117,7 +116,6 @@ export default function ProjectsView({ onNavigate, setIsProjectDetailOpen }) {
       <section className="projects-group-section">
         <div className="projects-group-header" data-reveal="up">
           <div className="projects-group-tag">
-            <span className="projects-group-dot" />
             <h2 className="projects-group-title">PERSONAL PROJECTS</h2>
           </div>
           <span className="projects-group-count">{countLabel(personalProjects)}</span>

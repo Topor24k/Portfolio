@@ -126,14 +126,6 @@
   gap: 12px;
 }
 
-.projects-group-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #f04b42;
-  display: inline-block;
-}
-
 .projects-group-title {
   margin: 0;
   font-family: 'DM Mono', monospace;
@@ -207,14 +199,6 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 16px;
-}
-
-.testimonials-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--testi-accent);
-  display: inline-block;
 }
 
 .testimonials-kicker {

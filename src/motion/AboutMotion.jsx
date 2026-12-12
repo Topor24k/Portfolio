@@ -73,7 +73,6 @@ export function AboutJourney() {
         <span className="journey-line" aria-hidden="true"><i ref={fillRef} /></span>
         {STOPS.map(([kicker, title, text], i) => (
           <li className="journey-stop" key={title} data-reveal="up">
-            <span className="journey-dot" aria-hidden="true" />
             <span className="journey-index">0{i + 1} / {kicker}</span>
             <h3>{title}</h3>
             <p>{text}</p>

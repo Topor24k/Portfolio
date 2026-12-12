@@ -56,7 +56,6 @@ export default function ClientTestimonials() {
     >
       <div className="testimonials-header">
         <div className="testimonials-tag">
-          <span className="testimonials-dot" />
           <p className="testimonials-kicker">TESTIMONIALS</p>
         </div>
         <h2 id="testimonials-title" className="testimonials-title">
